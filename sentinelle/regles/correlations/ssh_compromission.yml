@@ -1,0 +1,23 @@
+title: Connexion réussie juste après une attaque par mots de passe
+id: d6c181ec-e760-5918-8b38-16c463c652a2
+name: ssh_compromission
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: L'adresse qui testait des mots de passe en a trouvé un.
+tags:
+  - attack.initial-access
+  - attack.t1078
+correlation:
+  type: temporal_ordered
+  rules:
+    - ssh_force_brute
+    - ssh_succes_mot_de_passe
+  group-by:
+    - src_ip
+  timespan: 10m
+  generate: true
+falsepositives:
+  - Personne qui a vraiment oublié son mot de passe et a fini par le retrouver
+level: critical
+conseil: Isoler le serveur, fermer les sessions, changer les mots de passe et chercher ce qui a été installé depuis cette connexion.

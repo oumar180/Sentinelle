@@ -1,0 +1,23 @@
+title: Connexion réussie juste après l'essai de nombreux comptes
+id: 0f710f8b-2005-53d1-b6f3-f044424cf65c
+name: ssh_compromission_multiples
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: L'adresse qui essayait des comptes au hasard en a ouvert un.
+tags:
+  - attack.initial-access
+  - attack.t1078
+correlation:
+  type: temporal_ordered
+  rules:
+    - ssh_utilisateurs_multiples
+    - ssh_succes_mot_de_passe
+  group-by:
+    - src_ip
+  timespan: 10m
+  generate: true
+falsepositives:
+  - Rebond d'entreprise partagé, où un collègue se connecte pendant que d'autres se trompent
+level: critical
+conseil: Isoler le serveur, changer le mot de passe du compte ouvert et chercher ce qui a été fait depuis.

@@ -1,0 +1,21 @@
+title: Script exécuté dans un dossier d'envoi
+id: 8e61bf06-44cd-5cee-83a4-e276a78bf0a8
+name: web_porte_derobee
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Un fichier PHP ou JSP répond depuis un dossier fait pour des images ou des documents.
+tags:
+  - attack.persistence
+  - attack.t1505.003
+logsource:
+  category: webserver
+detection:
+  script:
+    cs-uri-stem|re|i: '/(uploads?|files|images?|img|media|tmp|cache)/.{0,200}\.(php\d?|phtml|phar|jspx?|aspx?)$'
+    sc-status: 200
+  condition: script
+falsepositives:
+  - Ancien logiciel qui range ses propres scripts dans un dossier d'envoi
+level: critical
+conseil: Isoler le serveur, garder une copie du fichier pour l'analyse, et interdire l'exécution de scripts dans ce dossier.

@@ -1,0 +1,41 @@
+title: Tentative de lecture de fichiers du serveur
+id: b2bda308-4c03-5681-a74b-be255327e001
+name: web_traversee
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Une adresse web remonte les dossiers ou vise un fichier système.
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  remontee:
+    cs-uri|re|i:
+      - '(\.{2,}[\\/%]+){2,}'
+      - '[\\/=]\.\.[\\/;]+(etc|proc|var|windows|winnt|boot)\b'
+      - '=\.\.[\\/]'
+      - '=([a-z]:)?[\\/]+(etc|var|usr|proc|boot|root|home|opt|windows|winnt|apache2?|xampp|inetpub|program files)\b'
+      - '=[^&]{0,200}\b(access|error)[._]log\b'
+  fichier:
+    cs-uri|contains:
+      - '/etc/passwd'
+      - '/etc/shadow'
+      - '/etc/group'
+      - '/etc/hosts'
+      - '/etc/issue'
+      - '/proc/self/'
+      - '/proc/version'
+      - '/var/log/'
+      - 'boot.ini'
+      - 'win.ini'
+      - 'php://filter'
+      - 'php://input'
+      - 'expect://'
+      - 'file:///'
+  condition: remontee or fichier
+falsepositives:
+  - Site qui publie des articles sur la sécurité
+level: medium
+conseil: Vérifier qu'aucun nom de fichier ne vient directement du visiteur, et regarder si la réponse était un code 200.

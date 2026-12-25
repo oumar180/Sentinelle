@@ -1,0 +1,16 @@
+title: Page absente demandée
+id: 23ec60a3-c65f-5edc-b856-ef5ff634afd2
+name: web_page_absente
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Brique de base.
+logsource:
+  category: webserver
+detection:
+  selection:
+    sc-status:
+      - 403
+      - 404
+  condition: selection
+level: informational

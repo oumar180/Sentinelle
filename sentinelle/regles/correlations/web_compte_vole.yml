@@ -1,0 +1,23 @@
+title: Compte du site ouvert après des essais en boucle
+id: 56af46c2-3403-5f1a-aebb-b0393ae8d3a8
+name: web_compte_vole
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: L'adresse qui testait des mots de passe sur le site a fini par se connecter.
+tags:
+  - attack.initial-access
+  - attack.t1078
+correlation:
+  type: temporal_ordered
+  rules:
+    - web_force_brute
+    - web_connexion_acceptee
+  group-by:
+    - c-ip
+  timespan: 10m
+  generate: true
+falsepositives:
+  - Personne qui retrouve son mot de passe après de nombreux essais
+level: critical
+conseil: Retrouver le compte dans la base de l'application, fermer ses sessions et prévenir son propriétaire.

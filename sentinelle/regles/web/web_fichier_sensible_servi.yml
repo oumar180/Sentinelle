@@ -1,0 +1,42 @@
+title: Fichier sensible envoyé à un visiteur
+id: de4ceba0-a77a-56a9-93f7-9dde801a3bed
+name: web_fichier_sensible_servi
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Le serveur a répondu 200 avec un contenu à la demande d'un fichier qui contient souvent des secrets.
+tags:
+  - attack.credential-access
+  - attack.t1552.001
+logsource:
+  category: webserver
+detection:
+  nom:
+    cs-uri-stem|contains:
+      - '/.env'
+      - '/.git/'
+      - '/.svn/'
+      - '/.aws/'
+      - '/.ssh/'
+      - '/.htpasswd'
+      - '/.DS_Store'
+      - '/id_rsa'
+      - '/wp-config.php'
+      - '/config.php.bak'
+      - '/server-status'
+      - '/phpinfo.php'
+      - '/actuator/env'
+      - '/actuator/heapdump'
+  dump:
+    cs-uri-stem|re|i: '\.(sql|bak|old|swp|sqlite3?|db)(\.(gz|zip))?$'
+  reponse:
+    sc-status:
+      - 200
+      - 206
+    cs-method: GET
+  condition: (nom or dump) and reponse
+falsepositives:
+  - Site qui répond 200 à tout, même aux pages absentes
+  - Fichier public qui porte un nom semblable
+level: high
+conseil: Retirer le fichier du site et changer immédiatement tous les secrets qu'il contenait.

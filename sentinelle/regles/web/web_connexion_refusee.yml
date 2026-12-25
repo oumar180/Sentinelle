@@ -1,0 +1,26 @@
+title: Connexion refusée sur le site
+id: 7c699f47-31de-53fe-b200-2bb04ada454d
+name: web_connexion_refusee
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Brique de base. Suppose que l'application répond 401, 403 ou 429 à un mauvais mot de passe.
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: POST
+    cs-uri-stem|endswith:
+      - /login
+      - /connexion
+      - /signin
+      - /wp-login.php
+      - /api/login
+      - /api/auth/login
+      - /user/login
+    sc-status:
+      - 401
+      - 403
+      - 429
+  condition: selection
+level: informational

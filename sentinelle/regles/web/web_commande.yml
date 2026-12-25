@@ -1,0 +1,32 @@
+title: Tentative d'exécution de commande
+id: f73659b3-bca2-58ca-bed1-e430072a877a
+name: web_commande
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Une requête essaie de faire exécuter une commande au serveur (injection, Log4Shell, Shellshock).
+tags:
+  - attack.initial-access
+  - attack.execution
+  - attack.t1190
+  - attack.t1059.004
+logsource:
+  category: webserver
+detection:
+  commande:
+    cs-uri|re|i:
+      - '(;|\||`|&&|\$\()\s*(id|whoami|uname|cat|ls|wget|curl|nc|ncat|bash|sh|python\d?|perl|php|ping|sleep|chmod|rm)\b(\s|;|\||`|\)|$)'
+      - '/bin/(ba|da|z|k)?sh\b'
+  jndi_adresse:
+    cs-uri|re|i: '\$\{.{0,80}(jndi|\$\{(lower|upper|env|::-))'
+  jndi_navigateur:
+    cs-user-agent|re|i: '\$\{.{0,80}(jndi|\$\{(lower|upper|env|::-))'
+  jndi_provenance:
+    cs-referer|re|i: '\$\{.{0,80}(jndi|\$\{(lower|upper|env|::-))'
+  shellshock:
+    cs-user-agent|re: '\(\)\s*\{.{0,40}\}\s*;'
+  condition: 1 of them
+falsepositives:
+  - Site qui publie des articles sur la sécurité
+level: high
+conseil: Chercher sur le serveur des processus ou des connexions sortantes inattendus à cette heure.

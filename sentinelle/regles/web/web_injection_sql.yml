@@ -1,0 +1,37 @@
+title: Tentative d'injection SQL
+id: fbe4d383-bec1-5f9a-8306-793edf42f488
+name: web_injection_sql
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Une adresse web contient du SQL placé là pour tromper la base de données.
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  requete:
+    cs-uri|re|i:
+      - '\bunion\s+(all\s+|distinct\s+)?select\b'
+      - '[''"]\s*\)*\s*(or|and|\|\||&&)\s*\(*\s*[''"]?\w{1,20}[''"]?\s*(=|like\b|<|>)'
+      - '\b(or|and)\s+\(*(\d{1,9})\s*[=<>]\s*\d'
+      - '\b(or|and)\s+\(*n?[''"][\w ]{0,20}[''"]\s*\)*\s*(=|like)\s*\(*n?[''"]'
+      - '\b(or|and)\s+([a-z])\s*=\s*[a-z]\b'
+      - '[''"]\s*\)*\s*(or|and)\s+[''"(]'
+      - '\bhaving\s+\d+\s*='
+      - '\bexec(ute)?\s+\(*\s*(xp|sp|master)\b'
+      - '\bdeclare\s+@\w+'
+      - '@@(version|hostname|datadir|servername)\b'
+      - '[''")\d]\s*;\s*(drop|delete|insert|update|exec|execute|declare|shutdown|alter|create|select)\b'
+      - '\b(sleep|benchmark|pg_sleep|extractvalue|updatexml|load_file|xp_cmdshell|dbms_pipe\.receive_message)\s*\('
+      - '\bwaitfor\s+delay\b'
+      - '\b(information_schema|sysobjects|sqlite_master|xp_cmdshell)\b'
+      - '[''"]\s*\)*\s*(--|#)'
+      - '\border\s+by\s+\d+\s*(--|#)'
+      - '\bselect\b.{1,80}\bfrom\b.{1,60}(--|\bwhere\b|#)'
+  condition: requete
+falsepositives:
+  - Site qui publie des articles sur la sécurité
+level: medium
+conseil: Vérifier que l'application utilise des requêtes préparées, puis regarder les réponses envoyées à cette adresse.

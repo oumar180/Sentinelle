@@ -1,0 +1,27 @@
+title: Compte ajouté aux administrateurs
+id: ab68e8fc-c161-5dcc-86f4-f2de46e87585
+name: ajout_groupe_administrateur
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Un compte reçoit les droits d'administration.
+tags:
+  - attack.privilege-escalation
+  - attack.t1098.007
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    action: ajout_groupe
+    groupe:
+      - sudo
+      - wheel
+      - admin
+      - root
+      - docker
+  condition: selection
+falsepositives:
+  - Nouvel administrateur légitime
+level: medium
+conseil: Vérifier la demande. Le groupe docker donne les mêmes pouvoirs que root.

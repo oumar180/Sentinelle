@@ -1,0 +1,25 @@
+title: Un compte visé depuis beaucoup d'adresses
+id: e409d366-6d7c-5ab0-8581-f2329dbf3c4a
+name: ssh_attaque_distribuee
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Au moins 8 adresses différentes échouent sur le même compte en 1 heure. Chacune reste sous le seuil habituel.
+tags:
+  - attack.credential-access
+  - attack.t1110
+correlation:
+  type: value_count
+  rules:
+    - ssh_echec
+  group-by:
+    - user
+    - host
+  timespan: 1h
+  condition:
+    field: src_ip
+    gte: 8
+falsepositives:
+  - Mot de passe changé sur un compte de service utilisé par beaucoup de machines
+level: high
+conseil: Bloquer les adresses ne suffit pas, elles changent. Passer ce compte aux clés SSH et restreindre l'accès (VPN ou liste d'adresses).

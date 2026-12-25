@@ -1,0 +1,23 @@
+title: Mots de passe du site testés en boucle
+id: c874a836-a2ef-5a8d-bdf2-b1dbcaaa2cb2
+name: web_force_brute
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Au moins 10 connexions refusées en 5 minutes depuis la même adresse.
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+correlation:
+  type: event_count
+  rules:
+    - web_connexion_refusee
+  group-by:
+    - c-ip
+  timespan: 5m
+  condition:
+    gte: 10
+falsepositives:
+  - École ou entreprise dont tous les postes sortent par la même adresse
+level: medium
+conseil: Ralentir les connexions après quelques échecs et proposer la double authentification.

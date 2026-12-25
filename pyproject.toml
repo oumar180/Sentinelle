@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinelle-journaux"
+description = "Détecte les attaques dans les journaux SSH et web d'un serveur"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "pysigma>=1"]
+
+[project.scripts]
+sentinelle = "sentinelle.cli:main"
+
+[tool.setuptools]
+packages = ["sentinelle"]
+
+[tool.setuptools.package-data]
+sentinelle = ["regles/**/*.yml"]
+
+[tool.setuptools.dynamic]
+version = { attr = "sentinelle.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+# Un hasard reproductible, de fausses attaques, et de longues lignes de journal ou de style.
+"sentinelle/simulateur.py" = ["S311", "S608", "E501"]
+"sentinelle/rapport.py" = ["E501"]

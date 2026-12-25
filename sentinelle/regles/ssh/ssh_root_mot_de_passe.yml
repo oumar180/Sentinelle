@@ -1,0 +1,25 @@
+title: Connexion de root par mot de passe
+id: 06e35ce6-9f64-51d9-99be-4ec32e634961
+name: ssh_root_mot_de_passe
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Le compte root est ouvert à tous ceux qui devinent son mot de passe.
+tags:
+  - attack.initial-access
+  - attack.t1078.003
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    action: succes
+    methode:
+      - password
+      - keyboard-interactive/pam
+    user: root
+  condition: selection
+falsepositives:
+  - Administration habituelle sur un serveur mal réglé
+level: medium
+conseil: Interdire root en SSH (PermitRootLogin no) et passer par un compte personnel avec sudo.

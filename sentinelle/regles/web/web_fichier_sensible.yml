@@ -1,0 +1,36 @@
+title: Recherche d'un fichier sensible
+id: 41355633-c2c2-56be-867b-762ce036109a
+name: web_fichier_sensible
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Une requête vise un fichier qui contient souvent des mots de passe ou le code du site.
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+logsource:
+  category: webserver
+detection:
+  nom:
+    cs-uri-stem|contains:
+      - '/.env'
+      - '/.git/'
+      - '/.svn/'
+      - '/.aws/'
+      - '/.ssh/'
+      - '/.htpasswd'
+      - '/.DS_Store'
+      - '/id_rsa'
+      - '/wp-config.php'
+      - '/config.php.bak'
+      - '/server-status'
+      - '/phpinfo.php'
+      - '/actuator/env'
+      - '/actuator/heapdump'
+  dump:
+    cs-uri-stem|re|i: '\.(sql|bak|old|swp|sqlite3?|db)(\.(gz|zip))?$'
+  condition: nom or dump
+falsepositives:
+  - Fichier public qui porte un nom semblable
+level: low
+conseil: Rien d'urgent si la réponse est 403 ou 404. Vérifier que ces fichiers ne sont pas dans le dossier public.

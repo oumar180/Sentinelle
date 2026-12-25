@@ -1,0 +1,24 @@
+title: Recherche de pages cachées
+id: 58fcc374-451b-529b-8ed2-74dad39eff77
+name: web_decouverte
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Au moins 20 adresses absentes ou interdites, toutes différentes, en 2 minutes depuis la même adresse.
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+correlation:
+  type: value_count
+  rules:
+    - web_page_absente
+  group-by:
+    - c-ip
+  timespan: 2m
+  condition:
+    field: cs-uri-stem
+    gte: 20
+falsepositives:
+  - Robot d'indexation après un changement d'adresses du site
+level: medium
+conseil: Limiter le nombre de requêtes par adresse, et vérifier qu'aucune page trouvée n'aurait dû rester privée.

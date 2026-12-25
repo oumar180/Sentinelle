@@ -1,0 +1,23 @@
+title: Compte créé après une intrusion
+id: e2a7198e-1b39-515a-b83b-5549b71f6bdb
+name: compromission_puis_compte
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: "Sur un serveur où un mot de passe vient d'être trouvé, un nouveau compte apparaît : l'attaquant se garde une porte."
+tags:
+  - attack.persistence
+  - attack.t1136.001
+correlation:
+  type: temporal_ordered
+  rules:
+    - ssh_compromission
+    - compte_cree
+  group-by:
+    - host
+  timespan: 1h
+  generate: true
+falsepositives:
+  - Administrateur qui crée un compte au même moment
+level: critical
+conseil: Bloquer ce compte sans l'effacer, il sert de preuve, puis vérifier les clés SSH, les tâches cron et les services ajoutés. Réinstaller est souvent plus sûr.

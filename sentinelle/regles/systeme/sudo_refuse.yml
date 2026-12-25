@@ -1,0 +1,21 @@
+title: Commande d'administration interdite
+id: 8147ff31-1c1e-51d9-8670-6229ef77cc19
+name: sudo_refuse
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Un compte sans droit a essayé sudo.
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.003
+logsource:
+  product: linux
+  service: sudo
+detection:
+  selection:
+    action: sudo_refuse
+  condition: selection
+falsepositives:
+  - Collègue qui ignore qu'il n'a pas les droits
+level: medium
+conseil: Demander à la personne. Si ce n'est pas elle, son compte est volé.

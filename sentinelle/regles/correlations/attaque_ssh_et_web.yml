@@ -1,0 +1,27 @@
+title: Une même adresse attaque SSH et le site
+id: b4cbdeb1-4683-5a4b-8791-6e12d0d0b6ef
+name: attaque_ssh_et_web
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: En 1 heure, la même adresse teste des mots de passe SSH et cherche des fichiers sensibles sur le site.
+tags:
+  - attack.reconnaissance
+  - attack.t1595.002
+correlation:
+  type: temporal
+  rules:
+    - ssh_force_brute
+    - web_fichier_sensible
+  aliases:
+    ip:
+      ssh_force_brute: src_ip
+      web_fichier_sensible: c-ip
+  group-by:
+    - ip
+  timespan: 1h
+  generate: true
+falsepositives:
+  - Test d'intrusion autorisé
+level: high
+conseil: Ce serveur est visé en particulier. Bloquer l'adresse partout, pas seulement sur un service.

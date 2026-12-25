@@ -1,0 +1,18 @@
+title: Connexion SSH par mot de passe
+id: f3dc307c-987d-50d5-bec9-c2ce616b4a18
+name: ssh_succes_mot_de_passe
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Brique de base. Une connexion par clé n'est pas concernée, car une clé ne se devine pas.
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    action: succes
+    methode:
+      - password
+      - keyboard-interactive/pam
+  condition: selection
+level: informational

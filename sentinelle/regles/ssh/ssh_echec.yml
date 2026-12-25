@@ -1,0 +1,18 @@
+title: Mot de passe SSH refusé
+id: 04b6f6e8-51ed-5096-bcc5-78fed602cb24
+name: ssh_echec
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: "Brique de base. Seule, elle ne veut rien dire : tout le monde se trompe."
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    action: echec
+    methode:
+      - password
+      - keyboard-interactive/pam
+  condition: selection
+level: informational

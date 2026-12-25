@@ -1,0 +1,27 @@
+title: Tentative de script injecté (XSS)
+id: 007e6682-d9a6-588e-91b4-b7c8d68d22dc
+name: web_xss
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Une adresse web contient du JavaScript destiné au navigateur d'un autre visiteur.
+tags:
+  - attack.initial-access
+  - attack.t1189
+logsource:
+  category: webserver
+detection:
+  requete:
+    cs-uri|re|i:
+      - '<\s*/?\s*(script|iframe|object|embed|svg|math|body|video|audio|details|marquee|meta|base|link|style)\b'
+      - '<\s*\w+[^>]{0,200}\bon[a-z]{3,20}\s*='
+      - '\b(javascript|vbscript)\s*:'
+      - '["'']\s*on(error|load|click|focus|mouseover|toggle|pointer\w+)\s*='
+      - '\bdocument\s*\.\s*(cookie|location|write)\b'
+      - '\b(alert|prompt|confirm|eval)\s*[(`]'
+      - 'String\.fromCharCode'
+  condition: requete
+falsepositives:
+  - Site qui publie des articles sur la sécurité
+level: medium
+conseil: Vérifier que la page échappe ce que le visiteur envoie, et ajouter une politique de contenu (CSP).

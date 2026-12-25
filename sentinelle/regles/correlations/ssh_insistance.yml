@@ -1,0 +1,26 @@
+title: Échecs SSH qui s'accumulent
+id: 6f89fb85-1d4f-5f13-896f-90db82f17e21
+name: ssh_insistance
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Au moins 6 mots de passe refusés en 24 heures depuis la même adresse. Attrape les attaques lentes, qui restent sous les autres seuils.
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+correlation:
+  type: event_count
+  rules:
+    - ssh_echec
+  group-by:
+    - src_ip
+  timespan: 24h
+  condition:
+    gte: 6
+falsepositives:
+  - Personne qui se trompe souvent de mot de passe
+level: low
+conseil: Si l'adresse n'appartient à personne de connu, la bloquer.
+masquee-par:
+  - ssh_force_brute
+  - ssh_utilisateurs_multiples

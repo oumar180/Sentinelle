@@ -1,0 +1,27 @@
+title: Connexion acceptée sur le site
+id: e5a2d28e-d956-5154-a642-2f1de1bd873f
+name: web_connexion_acceptee
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Brique de base. Suppose que l'application répond 200, 204, 302 ou 303 à un bon mot de passe.
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: POST
+    cs-uri-stem|endswith:
+      - /login
+      - /connexion
+      - /signin
+      - /wp-login.php
+      - /api/login
+      - /api/auth/login
+      - /user/login
+    sc-status:
+      - 200
+      - 204
+      - 302
+      - 303
+  condition: selection
+level: informational

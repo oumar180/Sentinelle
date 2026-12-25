@@ -1,0 +1,24 @@
+title: Série d'injections SQL
+id: cda1ea63-f78b-5d85-bd2b-8984024acb7c
+name: web_injections_en_serie
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: "Au moins 10 injections SQL en 5 minutes depuis la même adresse : un outil cherche une faille, ou l'exploite."
+tags:
+  - attack.initial-access
+  - attack.t1190
+correlation:
+  type: event_count
+  rules:
+    - web_injection_sql
+  group-by:
+    - c-ip
+  timespan: 5m
+  generate: true
+  condition:
+    gte: 10
+falsepositives:
+  - Test d'intrusion autorisé
+level: high
+conseil: Bloquer l'adresse et contrôler la page visée. Des réponses 200 de tailles très différentes suggèrent que la base répond.

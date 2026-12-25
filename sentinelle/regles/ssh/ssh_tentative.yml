@@ -1,0 +1,18 @@
+title: Tentative SSH sans connexion
+id: 0ae15c4b-67c1-5d54-ab52-bf31d6db24f1
+name: ssh_tentative
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Brique de base. Couvre aussi les serveurs où le mot de passe est désactivé, qui n'écrivent jamais « Failed password ».
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    action:
+      - echec
+      - inconnu
+      - abandon
+  condition: selection
+level: informational

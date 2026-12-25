@@ -1,0 +1,22 @@
+title: Nouveau compte sur le serveur
+id: bdd5d389-c148-5612-a5db-51486ea06b81
+name: compte_cree
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Un compte utilisateur (UID de 1000 ou plus) a été créé.
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    action: compte_cree
+    uid|gte: 1000
+  condition: selection
+falsepositives:
+  - Arrivée d'un collègue, installation d'un logiciel
+level: low
+conseil: Vérifier qui a demandé ce compte.

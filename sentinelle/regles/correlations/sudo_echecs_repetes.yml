@@ -1,0 +1,24 @@
+title: Mots de passe sudo testés en boucle
+id: f080a6bb-1674-5b33-9f40-4054647b6707
+name: sudo_echecs_repetes
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Au moins 3 commandes sudo refusées pour mauvais mot de passe en 10 minutes.
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.003
+correlation:
+  type: event_count
+  rules:
+    - sudo_echec
+  group-by:
+    - user
+    - host
+  timespan: 10m
+  condition:
+    gte: 3
+falsepositives:
+  - Mot de passe oublié
+level: medium
+conseil: Demander à la personne. Si ce n'est pas elle, fermer ses sessions.

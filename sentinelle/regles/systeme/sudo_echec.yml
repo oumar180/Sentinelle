@@ -1,0 +1,15 @@
+title: Mot de passe sudo refusé
+id: c08fc6e9-4043-54e0-b991-9e5f2b8c4fa1
+name: sudo_echec
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Brique de base.
+logsource:
+  product: linux
+  service: sudo
+detection:
+  selection:
+    action: sudo_echec
+  condition: selection
+level: informational

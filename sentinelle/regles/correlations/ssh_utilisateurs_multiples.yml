@@ -1,0 +1,24 @@
+title: Un même visiteur essaie beaucoup de comptes
+id: c011297c-f407-59dd-868c-3493c6025870
+name: ssh_utilisateurs_multiples
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Au moins 6 noms d'utilisateur différents en 10 minutes depuis la même adresse.
+tags:
+  - attack.credential-access
+  - attack.t1110.003
+correlation:
+  type: value_count
+  rules:
+    - ssh_tentative
+  group-by:
+    - src_ip
+  timespan: 10m
+  condition:
+    field: user
+    gte: 6
+falsepositives:
+  - Rebond d'entreprise partagé par de nombreux collègues
+level: medium
+conseil: Bloquer l'adresse. Vérifier qu'aucun des comptes visés n'a un mot de passe simple.

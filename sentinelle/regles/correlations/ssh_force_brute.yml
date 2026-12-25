@@ -1,0 +1,23 @@
+title: Mots de passe SSH testés en boucle
+id: 42983002-ab09-5259-b6f9-ce4fc2a715cf
+name: ssh_force_brute
+status: experimental
+author: oumar180
+date: 2026-12-25
+description: Au moins 10 mots de passe refusés en 5 minutes depuis la même adresse.
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+correlation:
+  type: event_count
+  rules:
+    - ssh_echec
+  group-by:
+    - src_ip
+  timespan: 5m
+  condition:
+    gte: 10
+falsepositives:
+  - Script d'administration resté avec un ancien mot de passe
+level: medium
+conseil: Bloquer l'adresse (fail2ban le fait seul) et n'accepter que les clés SSH (PasswordAuthentication no).
