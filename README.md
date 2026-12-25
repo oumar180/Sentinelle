@@ -2,13 +2,15 @@
 
 [![CI](https://github.com/oumar180/Sentinelle/actions/workflows/ci.yml/badge.svg)](https://github.com/oumar180/Sentinelle/actions/workflows/ci.yml)
 
-Sentinelle lit les journaux SSH et web d'un serveur Linux, y reconnaît les attaques et raconte chaque intrusion dans l'ordre : comment l'attaquant est arrivé, ce qu'il a ouvert, ce qu'il a laissé derrière lui.
+Sentinelle reads the SSH and web logs of a Linux server, recognises attacks and tells the story of each intrusion in order: how the attacker got in, what they opened, what they left behind.
 
-![Rapport d'une journée simulée : trois intrusions, deux attaques sérieuses](docs/rapport.png)
+![Report for a simulated day: three intrusions, two serious attacks](docs/rapport.png)
 
-## Essayer
+The commands, the reports and the code are in French.
 
-Il faut Python 3.11 ou plus récent.
+## Try it
+
+You need Python 3.11 or later.
 
 ```bash
 git clone https://github.com/oumar180/Sentinelle.git
@@ -18,9 +20,9 @@ pip install -e .
 sentinelle demo
 ```
 
-`demo` fabrique la journée d'un serveur imaginaire, avec sept attaques cachées dans du trafic normal, puis l'analyse. Le rapport est dans `demo/rapport.html`.
+`demo` builds one day in the life of an imaginary server, with seven attacks hidden in normal traffic, then analyses it. The report is in `demo/rapport.html`.
 
-### Sur de vrais journaux
+### On real logs
 
 ```bash
 sudo .venv/bin/sentinelle analyser /var/log/auth.log /var/log/nginx/access.log --html rapport.html
@@ -28,57 +30,59 @@ sudo journalctl -u ssh -o short-iso | sentinelle analyser -
 sudo .venv/bin/sentinelle surveiller /var/log/auth.log
 ```
 
-| Commande | Effet |
+| Command | What it does |
 |---|---|
-| `analyser` | lit un ou plusieurs journaux, `.gz` compris, et résume dans le terminal, en HTML ou en JSON |
-| `surveiller` | suit les journaux en direct et annonce chaque attaque, même après une rotation |
-| `demo` | fabrique une journée d'attaques et l'analyse |
-| `regles` | vérifie et liste les règles |
+| `analyser` | reads one or more logs, `.gz` included, and reports in the terminal, in HTML or in JSON |
+| `surveiller` | follows logs live and announces each attack, even after a log rotation |
+| `demo` | builds a day of attacks and analyses it |
+| `regles` | checks and lists the rules |
 
-`--echec-si high` termine avec le code 1 si une attaque sérieuse est trouvée, pour une tâche planifiée.
+`--echec-si high` exits with code 1 when a serious attack is found, which is handy in a scheduled job.
 
-## Ce que Sentinelle reconnaît
+## What Sentinelle recognises
 
-25 règles d'alerte, reliées à 15 techniques [MITRE ATT&CK](https://attack.mitre.org), et 7 briques de base.
+25 alerting rules mapped to 15 [MITRE ATT&CK](https://attack.mitre.org) techniques, plus 7 building blocks.
 
-| Étape de l'attaque | Exemples |
+| Attack stage | Examples |
 |---|---|
-| Reconnaissance | pages cachées cherchées en série, fichiers `.env` ou `.git` demandés, outils comme sqlmap ou Nikto |
-| Vol d'identifiants | mots de passe testés en boucle, essai de nombreux comptes, attaque lente, attaque répartie sur de nombreuses adresses |
-| Accès initial | injection SQL, XSS, lecture de fichiers, Log4Shell, **connexion réussie juste après une attaque** |
-| Élévation de privilèges | sudo refusé, compte ajouté aux administrateurs |
-| Persistance | compte créé après une intrusion, script exécuté dans un dossier d'envoi |
+| Reconnaissance | hidden pages searched in bulk, requests for `.env` or `.git`, tools such as sqlmap or Nikto |
+| Credential access | password guessing, many accounts tried, slow attacks, attacks spread over many addresses |
+| Initial access | SQL injection, XSS, path traversal, Log4Shell, **a successful login right after an attack** |
+| Privilege escalation | sudo refused, account added to the administrators |
+| Persistence | account created after an intrusion, script executed from an upload folder |
 
-Un mot de passe refusé n'est pas une attaque. Dix en cinq minutes, puis une connexion réussie, puis un nouveau compte administrateur : voilà ce que Sentinelle relie.
+One refused password is not an attack. Ten in five minutes, then a successful login, then a new administrator account: that is what Sentinelle connects.
 
-## Ce que ça vaut, mesuré
+## How good it is, measured
 
-Sur des données que je n'ai pas écrites, avec `python outils/mesurer.py` :
+On data I did not write, with `python outils/mesurer.py`:
 
-| Données | Résultat |
+| Data | Result |
 |---|---|
-| Vrai serveur SSH exposé sur Internet ([loghub](https://github.com/logpai/loghub), 2 000 lignes) | 498 des 528 mots de passe refusés viennent d'une adresse signalée (94 %) |
-| 61 462 vraies requêtes web ([Elastic](https://github.com/elastic/examples)) | aucune alerte |
-| Injections SQL, 3 listes jamais regardées pendant l'écriture ([SecLists](https://github.com/danielmiessler/SecLists)) | 193 reconnues sur 215 (90 %) |
-| Lecture de fichiers, 1 liste jamais regardée | 544 sur 569 (96 %) |
-| XSS, 2 listes jamais regardées | 6 109 sur 6 120 (99,8 %), surtout grâce à une liste très répétitive ; 62 sur 73 (85 %) sur l'autre |
+| Real SSH server exposed to the Internet ([loghub](https://github.com/logpai/loghub), 2,000 lines) | 498 of the 528 refused passwords come from a flagged address (94%) |
+| 61,462 real web requests ([Elastic](https://github.com/elastic/examples)) | no alert |
+| SQL injection, 3 lists never looked at while writing the rules ([SecLists](https://github.com/danielmiessler/SecLists)) | 193 of 215 recognised (90%) |
+| Path traversal, 1 list never looked at | 544 of 569 (96%) |
+| XSS, 2 lists never looked at | 6,109 of 6,120 (99.8%), mostly thanks to one very repetitive list; 62 of 73 (85%) on the other |
 
-Les listes que j'ai regardées pour régler les règles donnent de 62 à 95 %. Elles contiennent beaucoup de fragments, comme le mot `update` seul : le signaler déclencherait des alertes sur des visites normales.
+The lists I did look at to tune the rules score between 62% and 95%. They contain many fragments, such as the single word `update`: flagging it would raise alerts on normal visits.
 
-Vitesse : un million de lignes web en 43 secondes et 33 Mo de mémoire, sur un seul cœur.
+Speed: one million web log lines in 43 seconds with 33 MB of memory, on a single core.
 
-## Fonctionnement
+## How it works
 
 ```mermaid
 flowchart LR
-    J[auth.log<br>access.log] --> L[Lecteurs<br>une ligne devient un événement]
-    L --> R[Règles simples<br>est-ce suspect ?]
-    R --> C[Corrélations<br>combien, en combien de temps,<br>dans quel ordre ?]
-    C --> I[Incidents<br>qui, quoi, que faire ?]
+    J[auth.log<br>access.log] --> L[Readers<br>a line becomes an event]
+    L --> R[Simple rules<br>is it suspicious?]
+    R --> C[Correlations<br>how many, how fast,<br>in what order?]
+    C --> I[Incidents<br>who, what, what to do?]
     I --> S[Terminal, HTML, JSON]
 ```
 
-Les règles sont au format [Sigma](https://sigmahq.io), celui des équipes de détection. Les tests vérifient chacune avec pySigma, la bibliothèque officielle. Pour ajouter les vôtres : `--regles mon-dossier/`.
+The rules use [Sigma](https://sigmahq.io), the format shared by detection teams. The tests check each of them with pySigma, the official library. To add your own: `--regles my-folder/`.
+
+This one, shortened, reads "successful login right after a password attack":
 
 ```yaml
 title: Connexion réussie juste après une attaque par mots de passe
@@ -93,29 +97,29 @@ correlation:
 level: critical
 ```
 
-Les choix techniques et les champs disponibles sont expliqués dans [docs/FONCTIONNEMENT.md](docs/FONCTIONNEMENT.md).
+The technical choices and the available fields are explained in [docs/FONCTIONNEMENT.md](docs/FONCTIONNEMENT.md) (in French).
 
-## Sentinelle lit ce qu'un attaquant a écrit
+## Sentinelle reads what an attacker wrote
 
-Un nom d'utilisateur ou une adresse web sont choisis par l'attaquant. L'outil se protège donc lui-même :
+A user name or a web address is chosen by the attacker, so the tool protects itself:
 
-- un faux nom comme `root from 8.8.8.8 port 22` ne fait pas accuser quelqu'un d'autre ;
-- les codes qui effacent ou recolorent un terminal sont affichés, jamais exécutés ;
-- le rapport HTML ne contient aucun script et interdit tout chargement extérieur ;
-- la mémoire utilisée ne grandit pas avec le nombre d'essais d'un attaquant ;
-- le rapport n'est lisible que par son auteur.
+- a fake name such as `root from 8.8.8.8 port 22` does not get someone else accused;
+- codes that clear or recolour a terminal are displayed, never executed;
+- the HTML report contains no script and forbids any external request;
+- memory use does not grow with the number of attempts made by an attacker;
+- the report can only be read by the person who created it.
 
-## Limites
+## Limits
 
-- Un attaquant devenu administrateur peut effacer les journaux. Il faut les copier sur une autre machine.
-- Le contenu des formulaires (POST) n'est pas dans un journal web : une injection envoyée par là est invisible.
-- Une tentative n'est pas une réussite. Un journal ne dit pas si l'injection SQL a fonctionné.
-- La connexion au site est reconnue par ses codes de réponse (401 puis 302). Une application qui répond 200 à un mauvais mot de passe demande d'adapter deux règles.
-- Derrière un proxy, le serveur web doit noter la vraie adresse du visiteur.
-- Sentinelle signale, mais ne bloque rien. Pour bloquer : fail2ban ou CrowdSec.
-- Seule une partie du format Sigma est gérée. Une règle non gérée est refusée avec une explication, jamais ignorée.
+- An attacker who became administrator can erase the logs. They must be copied to another machine.
+- Form contents (POST) are not in a web log: an injection sent that way is invisible.
+- An attempt is not a success. A log does not say whether an SQL injection worked.
+- Website logins are recognised by their response codes (401, then 302). An application that answers 200 to a wrong password needs two rules adapted.
+- Behind a proxy, the web server must log the visitor's real address.
+- Sentinelle warns but blocks nothing. To block: fail2ban or CrowdSec.
+- Only part of the Sigma format is supported. An unsupported rule is refused with an explanation, never ignored.
 
-## Développer
+## Develop
 
 ```bash
 pip install -e ".[dev]"
